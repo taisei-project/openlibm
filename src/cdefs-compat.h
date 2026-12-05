@@ -58,6 +58,16 @@
 	__asm__(".previous")
 #endif	/* __warn_references */
 #endif	/* __STDC__ */
+#elif defined(__APPLE__)
+#ifdef OLM_TAISEI_NO_EXPORT
+#define openlibm_alias_visibility(alias) __asm__(".private_extern _" #alias);
+#else
+#define openlibm_alias_visibility(alias)
+#endif  /* OLM_TAISEI_NO_EXPORT */
+#define openlibm_weak_reference(sym,alias)  \
+	__asm__(".globl _" #alias);             \
+	openlibm_alias_visibility(alias)        \
+	__asm__(".set _" #alias ", _" #sym)
 #elif defined(__clang__) /* CLANG */
 #if defined(_WIN32) && defined(_X86_)
 #define openlibm_asm_symbol_prefix "_"
